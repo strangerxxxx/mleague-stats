@@ -11,14 +11,13 @@ import { StatGrid } from "@/components/StatGrid";
 import { TeamMark } from "@/components/TeamMark";
 import { getDataset } from "@/lib/mleague/dataset";
 import {
-  eventForGame,
   gamesHref,
-  memberForTeamEvent,
   newestFirst,
   paginate,
   parsePage,
   playersByGameId,
   ratingBeforeByGame,
+  teamGameHistoryRow,
 } from "@/lib/mleague/history";
 import { pageMetadata, teamJsonLd, teamSeoDescription } from "@/lib/mleague/seo";
 import { findTeam } from "@/lib/mleague/stats";
@@ -57,16 +56,12 @@ export default async function TeamPage({
   const latest = team.seasons.find((season) => season.season === dataset.latestSeason) ?? team.seasons.at(-1);
   const seatedByGame = playersByGameId(dataset.players);
   const page = paginate(newestFirst(team.history), parsePage(query.page));
-  const rows = page.items.map((event) => {
-    const player = memberForTeamEvent(seatedByGame.get(event.gameId), team.name, event);
-    return {
-      event: eventForGame(player, event.gameId) ?? event,
-      player: player ? { name: player.name, slug: player.slug, photo: player.photo } : undefined,
-    };
-  });
+  const rows = page.items.map((event) =>
+    teamGameHistoryRow(event, seatedByGame.get(event.gameId), team.name),
+  );
   const playerHref = new Map(dataset.players.map((item) => [item.name, item.slug]));
   const ratings = ratingBeforeByGame(
-    dataset.players,
+    dataset.teams,
     page.items.map((event) => event.gameId),
   );
   const basePath = `/teams/${team.slug}`;

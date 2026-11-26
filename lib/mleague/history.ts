@@ -94,18 +94,38 @@ export function memberForTeamEvent(
 }
 
 export function ratingBeforeByGame(
-  players: PlayerProfile[],
+  profiles: Array<{ name: string; history: RatingEvent[] }>,
   gameIds: Iterable<string>,
 ): Map<string, number> {
   const wanted = new Set(gameIds);
   const map = new Map<string, number>();
-  for (const profile of players) {
+  for (const profile of profiles) {
     for (const event of profile.history) {
       if (!wanted.has(event.gameId)) continue;
       map.set(`${event.gameId}\0${profile.name}`, event.ratingBefore);
     }
   }
   return map;
+}
+
+export function teamGameHistoryRow(
+  event: RatingEvent,
+  seated: PlayerProfile[] | undefined,
+  teamName: string,
+): {
+  event: RatingEvent;
+  player?: { name: string; slug: string; photo?: string };
+  opponents?: string[];
+} {
+  const player = memberForTeamEvent(seated, teamName, event);
+  const playerEvent = eventForGame(player, event.gameId);
+  return {
+    event,
+    player: player
+      ? { name: player.name, slug: player.slug, photo: player.photo }
+      : undefined,
+    opponents: playerEvent?.opponents,
+  };
 }
 
 export function eventForGame(player: PlayerProfile | undefined, gameId: string): RatingEvent | undefined {

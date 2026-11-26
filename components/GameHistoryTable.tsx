@@ -7,6 +7,7 @@ import { Avatar } from "./Avatar";
 export type GameHistoryRow = {
   event: RatingEvent;
   player?: { name: string; slug: string; photo?: string };
+  opponents?: string[];
 };
 
 export function GameHistoryTable({
@@ -46,6 +47,7 @@ export function GameHistoryTable({
               event.ratingBefore,
               ...event.opponents.map((name) => ratingBeforeByGame.get(`${event.gameId}\0${name}`)),
             ]);
+            const opponents = row.opponents ?? event.opponents;
             return (
               <tr key={`${event.gameId}-${event.date}-${event.rank}`}>
                 {showPlayer ? (
@@ -68,7 +70,7 @@ export function GameHistoryTable({
                 <td className={pointsClass(event.points)}>{formatPoints(event.points)}</td>
                 <td className={pointsClass(event.delta)}>{formatSigned(event.delta)}</td>
                 <td>
-                  {event.opponents.map((name, index) => {
+                  {opponents.map((name, index) => {
                     const slug = playerHref.get(name);
                     return (
                       <span key={`${event.gameId}-${name}`}>

@@ -8,6 +8,7 @@ import {
   paginate,
   parsePage,
   playersByGameId,
+  teamGameHistoryRow,
 } from "./history";
 import type { PlayerProfile, RatingEvent, SeasonRecord } from "./types";
 
@@ -122,6 +123,27 @@ test("memberForTeamEvent keeps BEAST Japanext games on the BEAST X page", () => 
   rio.seasons = [season("BEAST Japanext", "2023-24")];
   const seated = memberForTeamEvent(playersByGameId([rio]).get("g-old"), "BEAST X", event("g-old", 2, "2023-24"));
   assert.equal(seated?.name, "東城りお");
+});
+
+test("teamGameHistoryRow keeps team ratings and shows the sitting player's opponents", () => {
+  const teamEvent = event("g1", 1);
+  teamEvent.ratingBefore = 1570;
+  teamEvent.ratingAfter = 1579.9;
+  teamEvent.delta = 9.9;
+  teamEvent.opponents = ["赤坂ドリブンズ", "EX風林火山", "KADOKAWAサクラナイツ"];
+
+  const rioEvent = event("g1", 1);
+  rioEvent.ratingBefore = 1490;
+  rioEvent.ratingAfter = 1492.5;
+  rioEvent.delta = 2.5;
+  rioEvent.opponents = ["多井隆晴", "仲林圭", "岡田紗佳"];
+  const rio = player("東城りお", "BEAST X", [rioEvent]);
+
+  const row = teamGameHistoryRow(teamEvent, [rio], "BEAST X");
+  assert.equal(row.event.ratingAfter, 1579.9);
+  assert.equal(row.event.delta, 9.9);
+  assert.equal(row.player?.name, "東城りお");
+  assert.deepEqual(row.opponents, ["多井隆晴", "仲林圭", "岡田紗佳"]);
 });
 
 test("default page size is 20", () => {
